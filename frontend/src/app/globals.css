@@ -1008,7 +1008,14 @@ section{ position:relative; padding: clamp(88px, 9vw, 150px) 0; }
 .manager-widget__greeting-title{ font-family:var(--font-playfair), serif; font-size:17px; font-weight:700; margin:0; color: var(--text); }
 .manager-widget__greeting-text{ font-size:13.5px; color: var(--text-muted); line-height:1.6; margin:0; }
 .manager-widget__actions{ display:flex; flex-direction:column; gap:10px; }
-.manager-widget__whatsapp-link{ align-self:center; font-size:12.5px; color: var(--text-muted); transition: color .3s ease; }
+.manager-widget__whatsapp-link{ align-self:center; font-size:12.5px; color: var(--text-muted); transition: color .3s ease;
+  background:none; border:0; padding:0 8px; min-height:44px; font-family:inherit; cursor:pointer; }
+.manager-widget__whatsapp-go{ text-align:center; text-decoration:none; }
+.manager-widget__hint{ margin:0; font-size:12px; line-height:1.45; color: var(--text-muted); text-align:center; }
+.manager-widget__field input[aria-invalid="true"]{ border-color: var(--maroon); }
+/* The site's maroon error text is too dark to read on the dark panel. */
+:root:not([data-theme="light"]) #manager-wa-error{ color:#f2a7b0; }
+:root:not([data-theme="light"]) .manager-widget__field input[aria-invalid="true"]{ border-color:#f2a7b0; }
 .manager-widget__whatsapp-link:hover{ color: var(--gold-light); }
 
 .manager-widget__back{
@@ -2804,3 +2811,9 @@ a.ws-chip:hover, button.ws-chip:hover{ border-color: var(--gold); }
 .profile-account-grid{ display:grid; grid-template-columns: 1fr 1.4fr; gap:50px; align-items:start; }
 .profile-account-grid > *{ min-width:0; }
 @media (max-width: 900px){ .profile-account-grid{ grid-template-columns: 1fr; gap:32px; } }
+
+/* Home hero «Написать в WhatsApp» — the outline button with the WhatsApp
+   glyph in front of the label. */
+.hero__whatsapp{ font-family:inherit; cursor:pointer; gap:10px; }
+.hero__whatsapp-icon{ flex:none; width:20px; height:20px; color:#25d366; }
+:root[data-theme="light"] .hero__whatsapp-icon{ color:#128c4a; }

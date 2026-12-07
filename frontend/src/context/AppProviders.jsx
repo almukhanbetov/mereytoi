@@ -193,16 +193,26 @@ function ManagerChatProvider({ children }) {
   // context, plain chat". conversationId (Этап 12B) is set only when a
   // notification opens one exact thread.
   const [chatContext, setChatContext] = useState(null);
+  // A one-shot request to open the widget on a specific view (e.g. the
+  // home hero's «Написать в WhatsApp» → the 'whatsapp' form). A fresh
+  // object per call, so repeated clicks re-trigger even while open.
+  const [viewRequest, setViewRequest] = useState(null);
 
   const openChat = useCallback((context = null) => {
     setChatContext(context);
+    setViewRequest(null);
+    setIsOpen(true);
+  }, []);
+  const openManagerView = useCallback((view) => {
+    setChatContext(null);
+    setViewRequest({ view });
     setIsOpen(true);
   }, []);
   const closeChat = useCallback(() => setIsOpen(false), []);
 
   const value = useMemo(
-    () => ({ isOpen, chatContext, openChat, closeChat }),
-    [isOpen, chatContext, openChat, closeChat]
+    () => ({ isOpen, chatContext, viewRequest, openChat, openManagerView, closeChat }),
+    [isOpen, chatContext, viewRequest, openChat, openManagerView, closeChat]
   );
   return <ManagerChatContext.Provider value={value}>{children}</ManagerChatContext.Provider>;
 }
