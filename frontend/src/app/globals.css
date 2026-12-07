@@ -1010,12 +1010,6 @@ section{ position:relative; padding: clamp(88px, 9vw, 150px) 0; }
 .manager-widget__actions{ display:flex; flex-direction:column; gap:10px; }
 .manager-widget__whatsapp-link{ align-self:center; font-size:12.5px; color: var(--text-muted); transition: color .3s ease;
   background:none; border:0; padding:0 8px; min-height:44px; font-family:inherit; cursor:pointer; }
-.manager-widget__whatsapp-go{ text-align:center; text-decoration:none; }
-.manager-widget__hint{ margin:0; font-size:12px; line-height:1.45; color: var(--text-muted); text-align:center; }
-.manager-widget__field input[aria-invalid="true"]{ border-color: var(--maroon); }
-/* The site's maroon error text is too dark to read on the dark panel. */
-:root:not([data-theme="light"]) #manager-wa-error{ color:#f2a7b0; }
-:root:not([data-theme="light"]) .manager-widget__field input[aria-invalid="true"]{ border-color:#f2a7b0; }
 .manager-widget__whatsapp-link:hover{ color: var(--gold-light); }
 
 .manager-widget__back{
@@ -2817,3 +2811,63 @@ a.ws-chip:hover, button.ws-chip:hover{ border-color: var(--gold); }
 .hero__whatsapp{ font-family:inherit; cursor:pointer; gap:10px; }
 .hero__whatsapp-icon{ flex:none; width:20px; height:20px; color:#25d366; }
 :root[data-theme="light"] .hero__whatsapp-icon{ color:#128c4a; }
+
+/* «Написать в WhatsApp» — the shared modal (ManagerWhatsAppModal): centered
+   over a dimmed page; on a phone it scrolls inside itself, so every field
+   and the button stay reachable with the keyboard open. */
+.wa-modal{
+  position:fixed; inset:0; z-index:100000; display:flex; padding:16px;
+  background: rgba(8,6,10,0.62); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  overflow-y:auto; overscroll-behavior:contain; animation: waModalFade .2s ease;
+}
+:root[data-theme="light"] .wa-modal{ background: rgba(36,31,25,0.45); }
+.wa-modal__dialog{
+  margin:auto; width:100%; max-width:440px; box-sizing:border-box; outline:none;
+  background: var(--bg-card); color: var(--text); border:1px solid var(--border);
+  border-radius:22px; padding:24px; box-shadow: 0 30px 80px -24px rgba(0,0,0,0.65);
+  display:flex; flex-direction:column; gap:16px; animation: waModalIn .22s var(--ease, ease);
+}
+@keyframes waModalFade{ from{ opacity:0; } }
+@keyframes waModalIn{ from{ opacity:0; transform: translateY(10px) scale(.98); } }
+@media (prefers-reduced-motion: reduce){ .wa-modal, .wa-modal__dialog{ animation:none; } }
+.wa-modal__head{ display:flex; align-items:center; gap:12px; }
+.wa-modal__badge{
+  flex:none; width:44px; height:44px; border-radius:14px; display:grid; place-items:center;
+  background: var(--surface-tint); border:1px solid var(--border); color: var(--whatsapp, #25d366);
+}
+.wa-modal__badge-icon{ width:22px; height:22px; }
+.wa-modal__title{
+  flex:1; min-width:0; margin:0; font-family:var(--font-playfair), serif; font-size:21px; font-weight:700; line-height:1.25; color: var(--text);
+}
+.wa-modal__close{
+  flex:none; width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:transparent;
+  color: var(--text-muted); font-size:22px; line-height:1; cursor:pointer; transition: color .25s ease, border-color .25s ease;
+}
+.wa-modal__close:hover{ color: var(--gold-light); border-color: var(--gold); }
+.wa-modal__intro{ margin:0; font-size:14px; line-height:1.55; color: var(--text-muted); }
+.wa-modal__fields{ display:flex; flex-direction:column; gap:14px; }
+.wa-modal__field{ display:flex; flex-direction:column; gap:6px; }
+.wa-modal__label{ font-size:13px; font-weight:600; color: var(--text); }
+.wa-modal__req{ color: var(--gold-light); }
+.wa-modal__optional{ font-weight:400; color: var(--text-muted); }
+.wa-modal__field input{
+  width:100%; box-sizing:border-box; min-height:48px; padding:12px 14px;
+  background: var(--input-bg); border:1px solid var(--border); border-radius:14px;
+  color: var(--text); font-family:var(--font-montserrat), sans-serif; font-size:16px; outline:none;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+.wa-modal__field input::placeholder{ font-size:14px; color: var(--text-muted); opacity:.8; }
+.wa-modal__field input:focus{ border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,106,0.18); }
+.wa-modal__field input[aria-invalid="true"]{ border-color: var(--maroon); }
+.wa-modal__error{ font-size:12.5px; line-height:1.4; color: var(--maroon); }
+/* The maroon error colour is unreadable on the dark card (1.7:1). */
+:root:not([data-theme="light"]) .wa-modal__error{ color:#f2a7b0; }
+:root:not([data-theme="light"]) .wa-modal__field input[aria-invalid="true"]{ border-color:#f2a7b0; }
+.wa-modal__open{ gap:10px; text-decoration:none; text-align:center; min-height:52px; }
+.wa-modal__open-icon{ flex:none; width:20px; height:20px; }
+.wa-modal__hint{ margin:-4px 0 0; font-size:12px; line-height:1.45; color: var(--text-muted); text-align:center; }
+@media (max-width: 480px){
+  .wa-modal{ padding:12px; }
+  .wa-modal__dialog{ padding:20px 18px; border-radius:20px; gap:14px; }
+  .wa-modal__title{ font-size:19px; }
+}

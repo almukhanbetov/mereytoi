@@ -9,7 +9,6 @@ import { createBooking } from '@/lib/bookingApi';
 import { managerChatApi } from '@/lib/managerChatApi';
 import { formatPrice } from '@/lib/format';
 import { formatEventDate, timeAgo } from '@/lib/eventHelpers';
-import { checkManagerWhatsApp, managerWhatsAppHref, MANAGER_NAME_MAX } from '@/lib/managerWhatsApp';
 import BookingWorkspaceCTA from '@/components/BookingWorkspaceCTA';
 
 const GREETING_KEY = 'mereytoi_manager_greeting_shown';
@@ -54,17 +53,15 @@ export default function FloatingManagerWidget() {
   const pathname = usePathname();
   const { lang } = useLang();
   const { isAuthenticated } = useAuth();
-  const { isOpen, chatContext, viewRequest, openChat, closeChat } = useManagerChat();
+  const { isOpen, chatContext, openChat, closeChat, whatsAppOpen, openWhatsAppForm } = useManagerChat();
 
-  const [view, setView] = useState('menu'); // 'menu' | 'message' | 'callback' | 'whatsapp' | 'success' | 'chat'
+  const [view, setView] = useState('menu'); // 'menu' | 'message' | 'callback' | 'success' | 'chat'
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [leadOnboarding, setLeadOnboarding] = useState(null);
-  // «Написать в WhatsApp» form: which field is wrong and why, once tried.
-  const [waProblem, setWaProblem] = useState(null); // null | { field, code }
 
   // ---- Real chat state (authenticated only) ----
   const [conversation, setConversation] = useState(null);
@@ -120,6 +117,12 @@ export default function FloatingManagerWidget() {
     pathnameRef.current = pathname;
   }, [pathname]);
 
+  // The delayed greeting must not pop up over the WhatsApp modal.
+  const whatsAppOpenRef = useRef(whatsAppOpen);
+  useEffect(() => {
+    whatsAppOpenRef.current = whatsAppOpen;
+  }, [whatsAppOpen]);
+
   // Delayed greeting, once per browser session — fires exactly once on the
   // page the visitor first landed on (deps: [] so client-side navigation
   // never restarts or repeats it); the pathname is re-checked at fire time
@@ -143,7 +146,7 @@ export default function FloatingManagerWidget() {
       } catch {
         /* ignore */
       }
-      if (pathnameRef.current.startsWith('/admin')) return;
+      if (pathnameRef.current.startsWith('/admin') || whatsAppOpenRef.current) return;
       setView('menu');
       openChat(null);
       pushDataLayer('manager_widget_open');
@@ -179,7 +182,9 @@ export default function FloatingManagerWidget() {
   // a close — doing this inside closePanel() itself was too early: the
   // button doesn't exist in the DOM until React re-renders past isOpen=false.
   useEffect(() => {
-    if (wasOpenRef.current && !isOpen) avatarBtnRef.current?.focus();
+    // Not when the panel closed to open the WhatsApp modal — that modal
+    // holds the focus itself.
+    if (wasOpenRef.current && !isOpen && !whatsAppOpenRef.current) avatarBtnRef.current?.focus();
     wasOpenRef.current = isOpen;
   }, [isOpen]);
 
@@ -194,26 +199,6 @@ export default function FloatingManagerWidget() {
       setView('chat');
     }
   }, [isOpen, chatContext, isAuthenticated]);
-
-  // An outside opener asked for a specific view (home hero's «Написать в
-  // WhatsApp» → the same name/phone form as the menu's WhatsApp link).
-  // Applied during render (React's "adjust state on prop change" pattern);
-  // the effect only cancels a pending success-screen auto-close.
-  const [handledViewRequest, setHandledViewRequest] = useState(null);
-  if (viewRequest && viewRequest !== handledViewRequest) {
-    setHandledViewRequest(viewRequest);
-    setView(viewRequest.view);
-    setError('');
-    setWaProblem(null);
-  }
-  useEffect(() => {
-    if (!viewRequest) return;
-    if (autoCloseTimerRef.current) {
-      clearTimeout(autoCloseTimerRef.current);
-      autoCloseTimerRef.current = null;
-    }
-    pushDataLayer('manager_widget_open');
-  }, [viewRequest]);
 
   // Loads (or starts) the conversation for the current context whenever the
   // chat view is actually shown — safe to call repeatedly with the same
@@ -405,21 +390,6 @@ export default function FloatingManagerWidget() {
     chatInputRef.current?.focus();
   }
 
-  // The link is always the current form's: a real <a>, so the browser
-  // opens it on the visitor's own click and never treats it as a pop-up.
-  // A failed check stops it and says which field to fix.
-  const waCheck = checkManagerWhatsApp(name, phone);
-  const waHref = waCheck.ok ? managerWhatsAppHref(waCheck.name, waCheck.phone) : undefined;
-
-  function handleWhatsAppClick(e) {
-    if (!waCheck.ok) {
-      e.preventDefault();
-      setWaProblem({ field: waCheck.field, code: waCheck.code });
-      return;
-    }
-    setWaProblem(null);
-    pushDataLayer('manager_whatsapp_click');
-  }
 
   // The conversation's own nested event/listing (once it exists
   // server-side) is the authoritative source — but before the visitor has
@@ -497,8 +467,8 @@ export default function FloatingManagerWidget() {
                 className="manager-widget__whatsapp-link"
                 data-testid="manager-whatsapp-open"
                 onClick={() => {
-                  setView('whatsapp');
-                  setWaProblem(null);
+                  closePanel();
+                  openWhatsAppForm();
                   pushDataLayer('manager_whatsapp_form');
                 }}
               >
@@ -690,89 +660,6 @@ export default function FloatingManagerWidget() {
                 {submitting ? <T ru="Отправляем…" kz="Жіберілуде…" /> : <T ru="Заказать звонок" kz="Қоңырау шалуды тапсырыс беру" />}
               </button>
             </form>
-          )}
-
-          {view === 'whatsapp' && (
-            <div className="manager-widget__body" data-testid="manager-whatsapp-form">
-              <button
-                type="button"
-                className="manager-widget__back"
-                onClick={() => {
-                  setView('menu');
-                  setWaProblem(null);
-                }}
-              >
-                ← <T ru="Назад" kz="Артқа" en="Back" />
-              </button>
-              <p className="manager-widget__greeting-text">
-                <T
-                  ru="Укажите имя и телефон — откроется WhatsApp с готовым сообщением менеджеру. Отправьте его сами."
-                  kz="Атыңыз бен телефоныңызды жазыңыз — менеджерге дайын хабарламасы бар WhatsApp ашылады. Оны өзіңіз жібересіз."
-                  en="Enter your name and phone — WhatsApp opens with a message to our manager ready. You send it yourself."
-                />
-              </p>
-              <label className="manager-widget__field">
-                <span>
-                  <T ru="Имя" kz="Аты" en="Name" /> *
-                </span>
-                <input
-                  type="text"
-                  name="name"
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => { setName(e.target.value); if (waProblem?.field === 'name') setWaProblem(null); }}
-                  maxLength={MANAGER_NAME_MAX}
-                  aria-invalid={waProblem?.field === 'name' || undefined}
-                  aria-describedby={waProblem?.field === 'name' ? 'manager-wa-error' : undefined}
-                  placeholder={lang === 'kz' ? 'Атыңыз' : lang === 'en' ? 'Your name' : 'Ваше имя'}
-                />
-              </label>
-              <label className="manager-widget__field">
-                <span>
-                  <T ru="Телефон обратной связи" kz="Кері байланыс телефоны" en="Phone to call you back" /> *
-                </span>
-                <input
-                  type="tel"
-                  name="tel"
-                  autoComplete="tel"
-                  inputMode="tel"
-                  value={phone}
-                  onChange={(e) => { setPhone(e.target.value); if (waProblem?.field === 'phone') setWaProblem(null); }}
-                  maxLength={30}
-                  aria-invalid={waProblem?.field === 'phone' || undefined}
-                  aria-describedby={waProblem?.field === 'phone' ? 'manager-wa-error' : undefined}
-                  placeholder="+7 700 000 00 00"
-                />
-              </label>
-              {waProblem && (
-                <p className="admin-login__error" id="manager-wa-error" role="alert" data-testid="manager-whatsapp-error">
-                  {waProblem.field === 'name'
-                    ? (waProblem.code === 'required'
-                      ? <T ru="Укажите имя" kz="Атыңызды жазыңыз" en="Enter your name" />
-                      : <T ru="Имя слишком длинное" kz="Аты тым ұзын" en="The name is too long" />)
-                    : (waProblem.code === 'required'
-                      ? <T ru="Укажите телефон для обратной связи" kz="Кері байланыс үшін телефонды жазыңыз" en="Enter a phone number to call you back" />
-                      : <T ru="Проверьте номер, например +7 701 123 45 67" kz="Нөмірді тексеріңіз, мысалы +7 701 123 45 67" en="Check the number, e.g. +7 701 123 45 67" />)}
-                </p>
-              )}
-              <a
-                className="btn btn--gold btn--block manager-widget__whatsapp-go"
-                data-testid="manager-whatsapp-go"
-                href={waHref || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleWhatsAppClick}
-              >
-                <T ru="Перейти в WhatsApp" kz="WhatsApp-қа өту" en="Go to WhatsApp" />
-              </a>
-              <p className="manager-widget__hint">
-                <T
-                  ru="Имя и телефон будут переданы менеджеру в WhatsApp"
-                  kz="Атыңыз бен телефоныңыз менеджерге WhatsApp арқылы жіберіледі"
-                  en="Your name and phone will be shared with the manager in WhatsApp"
-                />
-              </p>
-            </div>
           )}
 
           {view === 'success' && (

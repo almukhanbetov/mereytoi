@@ -45,7 +45,7 @@ function StatCounter({ target }) {
 }
 
 export default function Hero({ statistics }) {
-  const { openManagerView } = useManagerChat();
+  const { openWhatsAppForm } = useManagerChat();
   const s = statistics || DEFAULT_STATISTICS;
   const STATS = [
     { count: s.events_count, ru: 'Проведено тоев', kz: 'Өткізілген той' },
@@ -87,13 +87,13 @@ export default function Hero({ statistics }) {
           <a href="#contacts" className="btn btn--gold">
             <T ru="Оставить заявку" kz="Өтінім қалдыру" />
           </a>
-          {/* Opens the manager widget's name/phone form → wa.me of the site
-              manager (the same form and logic as the widget's own link). */}
+          {/* Opens the shared «Написать в WhatsApp» modal → wa.me of the site
+              manager (the same modal as the widget's WhatsApp link). */}
           <button
             type="button"
             className="btn btn--outline hero__whatsapp"
             data-testid="hero-whatsapp"
-            onClick={() => openManagerView('whatsapp')}
+            onClick={openWhatsAppForm}
           >
             <WhatsAppIcon className="hero__whatsapp-icon" />
             <T ru="Написать в WhatsApp" kz="WhatsApp-қа жазу" en="Message us on WhatsApp" />
