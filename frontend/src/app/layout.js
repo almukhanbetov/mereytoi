@@ -11,6 +11,7 @@ import CartDrawer from "@/components/CartDrawer";
 import CursorGlow from "@/components/CursorGlow";
 import BackToTop from "@/components/BackToTop";
 import FloatingManagerWidget from "@/components/FloatingManagerWidget";
+import ManagerWhatsAppModal from "@/components/ManagerWhatsAppModal";
 import AiAssistantWidget from "@/components/AiAssistantWidget";
 
 // Self-hosted so the build never fetches Google Fonts (see fonts/README.md).
@@ -75,6 +76,7 @@ export default function RootLayout({ children }) {
             <BackToTop />
             <CartDrawer />
             <FloatingManagerWidget />
+            <ManagerWhatsAppModal />
             <AiAssistantWidget />
             <AccountBlockedNotice />
           </AppProviders>
