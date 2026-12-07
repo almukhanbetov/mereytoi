@@ -6,4 +6,4 @@ export const AGENCY_WHATSAPP_DIGITS = '77076500051';
 // The site manager's WhatsApp for the «Менеджер MEREYTOI» widget — a
 // separate contact from the agency phone above and from any provider's own
 // WhatsApp on their listings (those come from the provider's profile).
-export const MANAGER_WHATSAPP_DIGITS = '77076500058';
+export const MANAGER_WHATSAPP_DIGITS = '77077982011';
