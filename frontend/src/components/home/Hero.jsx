@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import Reveal from '@/components/Reveal';
-import { T } from '@/context/AppProviders';
+import { T, useManagerChat } from '@/context/AppProviders';
+import { WhatsAppIcon } from '@/components/services/ListingContactButtons';
 
 // Falls back to the same values the stats block originally had hardcoded,
 // in case the `statistics` prop is missing (e.g. the API was unreachable
@@ -45,6 +45,7 @@ function StatCounter({ target }) {
 }
 
 export default function Hero({ statistics }) {
+  const { openManagerView } = useManagerChat();
   const s = statistics || DEFAULT_STATISTICS;
   const STATS = [
     { count: s.events_count, ru: 'Проведено тоев', kz: 'Өткізілген той' },
@@ -86,7 +87,17 @@ export default function Hero({ statistics }) {
           <a href="#contacts" className="btn btn--gold">
             <T ru="Оставить заявку" kz="Өтінім қалдыру" />
           </a>
-          <Link href="/services" className="btn btn--outline"><T ru="Рассчитать стоимость" kz="Құнын есептеу" /></Link>
+          {/* Opens the manager widget's name/phone form → wa.me of the site
+              manager (the same form and logic as the widget's own link). */}
+          <button
+            type="button"
+            className="btn btn--outline hero__whatsapp"
+            data-testid="hero-whatsapp"
+            onClick={() => openManagerView('whatsapp')}
+          >
+            <WhatsAppIcon className="hero__whatsapp-icon" />
+            <T ru="Написать в WhatsApp" kz="WhatsApp-қа жазу" en="Message us on WhatsApp" />
+          </button>
         </Reveal>
 
         <Reveal className="hero__stats">

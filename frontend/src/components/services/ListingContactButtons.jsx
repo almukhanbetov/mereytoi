@@ -17,9 +17,9 @@ function PhoneIcon() {
 
 // WhatsApp-style glyph: a speech-bubble ring with a tail and a handset inside
 // (the same shape the app paints).
-function WhatsAppIcon() {
+export function WhatsAppIcon({ className = 'listing-contact__icon' }) {
   return (
-    <svg className="listing-contact__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
       <path
         d="M7.94 20.7 A9.6 9.6 0 1 0 3.3 16.06"
         fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"
