@@ -8,6 +8,7 @@ import CommentsSection from '@/components/services/CommentsSection';
 import { T, useLang, useCart } from '@/context/AppProviders';
 import { adPromotionFor, recordPromotionEvent } from '@/lib/promotionApi';
 import ListingContactButtons from '@/components/services/ListingContactButtons';
+import WhatsAppCtaButton from '@/components/WhatsAppCtaButton';
 import { formatPrice } from '@/lib/format';
 import { mediaUrl } from '@/lib/media';
 import { flyToCart } from '@/lib/flyToCart';
@@ -178,9 +179,7 @@ export default function ServiceDetail({ listing, related }) {
                   <T ru="Добавить в корзину" kz="Себетке қосу" />
                 </button>
               ) : (
-                <a href="/#contacts" className="btn btn--gold">
-                  <T ru="Оставить заявку" kz="Өтінім қалдыру" />
-                </a>
+                <WhatsAppCtaButton place="listing" />
               )}
               <AddToEventMenu listingId={listing.id} />
               <ListingContactButtons listing={listing} lang={lang} />

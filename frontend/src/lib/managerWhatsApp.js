@@ -33,7 +33,7 @@ export function managerWhatsAppText(name, phone, event = '') {
   ].join('\n');
 }
 
-// https://wa.me/77077982011?text=… with the text above, URI-encoded.
+// https://wa.me/77076500058?text=… with the text above, URI-encoded.
 export function managerWhatsAppHref(name, phone, event = '') {
   return `https://wa.me/${MANAGER_WHATSAPP_DIGITS}?text=${encodeURIComponent(managerWhatsAppText(name, phone, event))}`;
 }

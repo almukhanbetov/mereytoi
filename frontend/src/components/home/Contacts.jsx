@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import Reveal from '@/components/Reveal';
-import { T, useLang } from '@/context/AppProviders';
+import { T, useLang, useManagerChat } from '@/context/AppProviders';
 import { createBooking } from '@/lib/bookingApi';
-import { AGENCY_PHONE_DISPLAY, AGENCY_WHATSAPP_DIGITS } from '@/lib/agencyContact';
+import { AGENCY_PHONE_DISPLAY, AGENCY_PHONE_TEL } from '@/lib/agencyContact';
 import BookingWorkspaceCTA from '@/components/BookingWorkspaceCTA';
 
 const EVENT_TYPES = [
@@ -16,6 +16,7 @@ const EVENT_TYPES = [
 
 export default function Contacts() {
   const { lang } = useLang();
+  const { openWhatsAppForm } = useManagerChat();
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -74,14 +75,22 @@ export default function Contacts() {
           <p className="section-desc"><T ru="Оставьте заявку — мы свяжемся с вами в течение 30 минут" kz="Өтінім қалдырыңыз — 30 минут ішінде хабарласамыз" /></p>
 
           <ul className="contacts__list">
-            <li><span className="contacts__icon">📞</span><a href={`tel:+${AGENCY_WHATSAPP_DIGITS}`}>{AGENCY_PHONE_DISPLAY}</a></li>
+            <li><span className="contacts__icon">📞</span><a href={`tel:${AGENCY_PHONE_TEL}`}>{AGENCY_PHONE_DISPLAY}</a></li>
             <li><span className="contacts__icon">✉️</span><a href="mailto:hello@mereytoi.kz">hello@mereytoi.kz</a></li>
             <li><span className="contacts__icon">📍</span><span><T ru="г. Алматы, пр. Достык, 100" kz="Алматы қ., Достық даңғылы, 100" /></span></li>
           </ul>
 
           <div className="contacts__social">
             <a href="#" aria-label="Instagram">IG</a>
-            <a href="#" aria-label="WhatsApp">WA</a>
+            <button
+              type="button"
+              className="contacts__social-btn"
+              aria-label={lang === 'kz' ? 'WhatsApp-қа жазу' : lang === 'en' ? 'Message us on WhatsApp' : 'Написать в WhatsApp'}
+              data-testid="contacts-whatsapp"
+              onClick={openWhatsAppForm}
+            >
+              WA
+            </button>
             <a href="#" aria-label="Telegram">TG</a>
           </div>
         </Reveal>

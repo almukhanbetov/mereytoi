@@ -241,6 +241,21 @@ textarea:focus-visible,
   box-shadow: 0 8px 30px -12px rgba(0,0,0,0.6);
   border-bottom: 1px solid var(--border);
 }
+/* Header phone line (tel: link) above the main row. */
+.header__topbar{ display:flex; justify-content:flex-end; margin-bottom:8px; transition: margin .4s var(--ease); }
+.header.is-scrolled .header__topbar{ margin-bottom:4px; }
+.header-phone{
+  display:inline-flex; align-items:center; gap:8px; min-height:28px; padding:2px 4px;
+  font-size:13.5px; font-weight:600; letter-spacing:.02em; color: var(--text); white-space:nowrap;
+  transition: color .3s ease;
+}
+.header-phone:hover{ color: var(--gold-light); }
+:root[data-theme="light"] .header-phone:hover{ color: var(--gold-text, var(--gold)); }
+.header-phone__icon{ flex:none; width:15px; height:15px; color: var(--gold); }
+@media (max-width: 480px){
+  .header__topbar{ justify-content:center; margin-bottom:2px; }
+  .header-phone{ font-size:13px; min-height:40px; padding:0 10px; }
+}
 .header__inner{
   display:flex; align-items:center; justify-content:space-between;
   gap: clamp(12px, calc(3.5vw - 30px), 40px);
@@ -846,12 +861,13 @@ section{ position:relative; padding: clamp(88px, 9vw, 150px) 0; }
 .contacts__list a:hover{ color: var(--gold-light); }
 
 .contacts__social{ display:flex; gap:12px; margin-top: 34px; }
-.contacts__social a{
+.contacts__social a, .contacts__social-btn{
   width:44px; height:44px; border-radius:50%; border:1px solid var(--border);
   display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700;
   transition: all .3s ease;
 }
-.contacts__social a:hover{ border-color: var(--gold); background: var(--gold); color:#17140d; }
+.contacts__social a:hover, .contacts__social-btn:hover{ border-color: var(--gold); background: var(--gold); color:#17140d; }
+.contacts__social-btn{ background:transparent; color: var(--text); font-family:inherit; cursor:pointer; padding:0; }
 
 .contacts__form{
   background: var(--bg-card); border:1px solid var(--border); border-radius: var(--radius);
@@ -1160,6 +1176,8 @@ section{ position:relative; padding: clamp(88px, 9vw, 150px) 0; }
   background: radial-gradient(ellipse at top, var(--hero-radial) 0%, var(--bg) 60%);
 }
 .page-hero .hero__blob{ position:absolute; border-radius:50%; filter: blur(90px); opacity:.3; }
+/* Decorative only: on a phone the blobs lay over the hero's buttons and took their taps. */
+.hero__blob{ pointer-events:none; }
 .breadcrumb{
   display:flex; gap:8px; justify-content:center; flex-wrap:wrap; font-size:13px;
   color: var(--text-muted); margin-bottom:18px; position:relative; z-index:1;
@@ -2806,11 +2824,15 @@ a.ws-chip:hover, button.ws-chip:hover{ border-color: var(--gold); }
 .profile-account-grid > *{ min-width:0; }
 @media (max-width: 900px){ .profile-account-grid{ grid-template-columns: 1fr; gap:32px; } }
 
-/* Home hero «Написать в WhatsApp» — the outline button with the WhatsApp
-   glyph in front of the label. */
-.hero__whatsapp{ font-family:inherit; cursor:pointer; gap:10px; }
-.hero__whatsapp-icon{ flex:none; width:20px; height:20px; color:#25d366; }
-:root[data-theme="light"] .hero__whatsapp-icon{ color:#128c4a; }
+/* «Написать в WhatsApp» (WhatsAppCtaButton) — the site-wide call to action:
+   the brand button with the WhatsApp glyph in front of the label. On gold the
+   glyph takes the button's ink; on an outline button it is WhatsApp green. */
+.whatsapp-cta{ font-family:inherit; cursor:pointer; gap:10px; }
+.whatsapp-cta__icon{ flex:none; width:20px; height:20px; color: currentColor; }
+.btn--sm .whatsapp-cta__icon{ width:17px; height:17px; }
+.btn--outline .whatsapp-cta__icon{ color: var(--whatsapp, #25d366); }
+/* A narrow pricing card: let the label wrap instead of widening the card. */
+.pricing-card .whatsapp-cta{ white-space:normal; padding-left:16px; padding-right:16px; line-height:1.3; }
 
 /* «Написать в WhatsApp» — the shared modal (ManagerWhatsAppModal): centered
    over a dimmed page; on a phone it scrolls inside itself, so every field

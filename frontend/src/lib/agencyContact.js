@@ -1,9 +1,14 @@
-// Single source of truth for the agency's contact number, so it isn't
-// hardcoded separately in every component that links to WhatsApp/tel:.
-export const AGENCY_PHONE_DISPLAY = '+7 707 650 00 51';
-export const AGENCY_WHATSAPP_DIGITS = '77076500051';
+// The ONE number for every contact with the MEREYTOI agency: calls (tel:)
+// and WhatsApp (wa.me) — the header phone line, the «Контакты» block and the
+// shared «Написать в WhatsApp» form. Providers' own numbers on their listings
+// come from the provider's profile and never from here.
+const AGENCY_NUMBER_DIGITS = '77076500058';
 
-// The site manager's WhatsApp for the «Менеджер MEREYTOI» widget — a
-// separate contact from the agency phone above and from any provider's own
-// WhatsApp on their listings (those come from the provider's profile).
-export const MANAGER_WHATSAPP_DIGITS = '77077982011';
+export const AGENCY_PHONE_DISPLAY = '+7 707 650 0058';
+export const AGENCY_PHONE_TEL = `+${AGENCY_NUMBER_DIGITS}`;
+export const AGENCY_WHATSAPP_DIGITS = AGENCY_NUMBER_DIGITS;
+
+// The header phone line and the WhatsApp form use the same agency number.
+export const HEADER_PHONE_DISPLAY = AGENCY_PHONE_DISPLAY;
+export const HEADER_PHONE_TEL = AGENCY_PHONE_TEL;
+export const MANAGER_WHATSAPP_DIGITS = AGENCY_NUMBER_DIGITS;

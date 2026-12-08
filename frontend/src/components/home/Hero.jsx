@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Reveal from '@/components/Reveal';
-import { T, useManagerChat } from '@/context/AppProviders';
-import { WhatsAppIcon } from '@/components/services/ListingContactButtons';
+import { T } from '@/context/AppProviders';
+import WhatsAppCtaButton from '@/components/WhatsAppCtaButton';
 
 // Falls back to the same values the stats block originally had hardcoded,
 // in case the `statistics` prop is missing (e.g. the API was unreachable
@@ -45,7 +45,6 @@ function StatCounter({ target }) {
 }
 
 export default function Hero({ statistics }) {
-  const { openWhatsAppForm } = useManagerChat();
   const s = statistics || DEFAULT_STATISTICS;
   const STATS = [
     { count: s.events_count, ru: 'Проведено тоев', kz: 'Өткізілген той' },
@@ -84,20 +83,8 @@ export default function Hero({ statistics }) {
         </Reveal>
 
         <Reveal className="hero__actions">
-          <a href="#contacts" className="btn btn--gold">
-            <T ru="Оставить заявку" kz="Өтінім қалдыру" />
-          </a>
-          {/* Opens the shared «Написать в WhatsApp» modal → wa.me of the site
-              manager (the same modal as the widget's WhatsApp link). */}
-          <button
-            type="button"
-            className="btn btn--outline hero__whatsapp"
-            data-testid="hero-whatsapp"
-            onClick={openWhatsAppForm}
-          >
-            <WhatsAppIcon className="hero__whatsapp-icon" />
-            <T ru="Написать в WhatsApp" kz="WhatsApp-қа жазу" en="Message us on WhatsApp" />
-          </button>
+          {/* Contacting MEREYTOI = the shared «Написать в WhatsApp» modal. */}
+          <WhatsAppCtaButton place="hero" />
         </Reveal>
 
         <Reveal className="hero__stats">
