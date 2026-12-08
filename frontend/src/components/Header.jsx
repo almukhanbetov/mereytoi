@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useLang, useTheme, useCart, T } from '@/context/AppProviders';
 import { useAuth } from '@/context/AuthContext';
-import WhatsAppCtaButton from '@/components/WhatsAppCtaButton';
 import { PhoneIcon } from '@/components/services/ListingContactButtons';
 import { HEADER_PHONE_DISPLAY, HEADER_PHONE_TEL } from '@/lib/agencyContact';
 import NotificationBell from '@/components/NotificationBell';
@@ -40,23 +39,12 @@ export default function Header() {
 
   if (pathname.startsWith('/admin')) return null;
 
+  const phoneLabel = `${lang === 'kz' ? 'Қоңырау шалу' : lang === 'en' ? 'Call' : 'Позвонить'}: ${HEADER_PHONE_DISPLAY}`;
+
   return (
     <header className={`header${scrolled ? ' is-scrolled' : ''}`} id="header">
-      {/* The phone line above the main row: the full number stays visible on
-          every width without crowding the nav and icon buttons. */}
-      <div className="container header__topbar">
-        <a
-          href={`tel:${HEADER_PHONE_TEL}`}
-          className="header-phone"
-          data-testid="header-phone"
-          aria-label={`${lang === 'kz' ? 'Қоңырау шалу' : lang === 'en' ? 'Call' : 'Позвонить'}: ${HEADER_PHONE_DISPLAY}`}
-        >
-          <PhoneIcon className="header-phone__icon" />
-          <span className="header-phone__number">{HEADER_PHONE_DISPLAY}</span>
-        </a>
-      </div>
       <div className="container header__inner">
-        <Link href="/" className="logo">
+        <Link href="/" className="logo" aria-label="MEREYTOI">
           <span className="logo__mark">M</span>
           <span className="logo__text">MEREY<em>TOI</em></span>
         </Link>
@@ -91,6 +79,14 @@ export default function Header() {
                 <T ru="Стать услугодателем" kz="Қызмет көрсету" en="Become a provider" />
               </Link>
             </li>
+            {/* Shown only on narrow screens, where the header row keeps just
+                the phone icon: the full number is here in the drawer. */}
+            <li className="nav__phone-item">
+              <a href={`tel:${HEADER_PHONE_TEL}`} className="nav__phone" data-testid="nav-phone" aria-label={phoneLabel}>
+                <PhoneIcon className="nav__phone-icon" />
+                <span>{HEADER_PHONE_DISPLAY}</span>
+              </a>
+            </li>
           </ul>
         </nav>
 
@@ -115,7 +111,12 @@ export default function Header() {
           >
             👤
           </Link>
-          <WhatsAppCtaButton className="btn btn--gold btn--sm" place="header" />
+          {/* Agency phone in the main row; on narrow screens only the icon
+              stays here (the number is in the drawer menu). */}
+          <a href={`tel:${HEADER_PHONE_TEL}`} className="header-phone" data-testid="header-phone" aria-label={phoneLabel}>
+            <PhoneIcon className="header-phone__icon" />
+            <span className="header-phone__number">{HEADER_PHONE_DISPLAY}</span>
+          </a>
           <button
             className={`burger${navOpen ? ' is-open' : ''}`}
             onClick={() => setNavOpen((v) => !v)}
