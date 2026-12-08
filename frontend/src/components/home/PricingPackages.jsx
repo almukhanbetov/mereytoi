@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import { T } from '@/context/AppProviders';
+import WhatsAppCtaButton from '@/components/WhatsAppCtaButton';
 
 // shortList — то, что видно сразу, закрытая карточка (короткое, сканируемое).
 // details — та же гибкая схема, что и раньше (title/note/groups/duration/extra),
@@ -225,9 +225,7 @@ function PricingCard({ p, delay }) {
           </>
         )}
 
-        <Link href="/#contacts" className="btn btn--gold btn--block">
-          <T ru="Оставить заявку" kz="Өтінім қалдыру" />
-        </Link>
+        <WhatsAppCtaButton className="btn btn--gold btn--block" place="pricing" />
       </div>
     </Reveal>
   );

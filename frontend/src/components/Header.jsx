@@ -5,8 +5,9 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useLang, useTheme, useCart, T } from '@/context/AppProviders';
 import { useAuth } from '@/context/AuthContext';
-import { AGENCY_WHATSAPP_DIGITS } from '@/lib/agencyContact';
-import { trackWhatsAppClick } from '@/lib/whatsapp';
+import WhatsAppCtaButton from '@/components/WhatsAppCtaButton';
+import { PhoneIcon } from '@/components/services/ListingContactButtons';
+import { HEADER_PHONE_DISPLAY, HEADER_PHONE_TEL } from '@/lib/agencyContact';
 import NotificationBell from '@/components/NotificationBell';
 
 const NAV_LINKS = [
@@ -18,9 +19,6 @@ const NAV_LINKS = [
 ];
 
 const PROVIDER_TAB_HREF = '/profile?tab=provider';
-
-const HEADER_WHATSAPP_MESSAGE = 'Здравствуйте! Хочу заказать проведение мероприятия в MEREYTOI.';
-const HEADER_WHATSAPP_LINK = `https://wa.me/${AGENCY_WHATSAPP_DIGITS}?text=${encodeURIComponent(HEADER_WHATSAPP_MESSAGE)}`;
 
 export default function Header() {
   const { lang, toggleLang } = useLang();
@@ -44,6 +42,19 @@ export default function Header() {
 
   return (
     <header className={`header${scrolled ? ' is-scrolled' : ''}`} id="header">
+      {/* The phone line above the main row: the full number stays visible on
+          every width without crowding the nav and icon buttons. */}
+      <div className="container header__topbar">
+        <a
+          href={`tel:${HEADER_PHONE_TEL}`}
+          className="header-phone"
+          data-testid="header-phone"
+          aria-label={`${lang === 'kz' ? 'Қоңырау шалу' : lang === 'en' ? 'Call' : 'Позвонить'}: ${HEADER_PHONE_DISPLAY}`}
+        >
+          <PhoneIcon className="header-phone__icon" />
+          <span className="header-phone__number">{HEADER_PHONE_DISPLAY}</span>
+        </a>
+      </div>
       <div className="container header__inner">
         <Link href="/" className="logo">
           <span className="logo__mark">M</span>
@@ -104,15 +115,7 @@ export default function Header() {
           >
             👤
           </Link>
-          <a
-            href={HEADER_WHATSAPP_LINK}
-            className="btn btn--gold btn--sm"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={trackWhatsAppClick}
-          >
-            <T ru="Заказать той" kz="Өтінім қалдыру" />
-          </a>
+          <WhatsAppCtaButton className="btn btn--gold btn--sm" place="header" />
           <button
             className={`burger${navOpen ? ' is-open' : ''}`}
             onClick={() => setNavOpen((v) => !v)}

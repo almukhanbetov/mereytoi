@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import { T } from "@/context/AppProviders";
+import WhatsAppCtaButton from "@/components/WhatsAppCtaButton";
 
 export const metadata = {
   title: "Организация корпоратива в Алматы | MEREYTOI",
@@ -127,9 +128,7 @@ export default function CorporateAlmatyPage() {
             />
           </p>
           <div className="services__cta" style={{ marginTop: 30 }}>
-            <Link href="/#contacts" className="btn btn--gold">
-              <T ru="Заказать корпоратив" kz="Корпоратив тапсырыс беру" />
-            </Link>
+            <WhatsAppCtaButton place="corporate-almaty" />
           </div>
         </div>
       </section>
@@ -231,9 +230,7 @@ export default function CorporateAlmatyPage() {
             />
           </Reveal>
           <div className="services__cta">
-            <Link href="/#contacts" className="btn btn--gold">
-              <T ru="Заказать корпоратив" kz="Корпоратив тапсырыс беру" />
-            </Link>
+            <WhatsAppCtaButton place="corporate-almaty" />
           </div>
         </div>
       </section>
