@@ -69,9 +69,9 @@ git worktree remove --force <scratch>/main-wt
 
 `--webpack` обязателен: Turbopack не принимает `node_modules`-symlink, указывающий за пределы проекта.
 
-Уже существующие дефекты, не связанные с текущими задачами (сверено с main 66a6b58):
-- на ширине 320 строка шапки на посадочных страницах шире экрана;
-- главная на 320 в KZ имеет ширину 362 px.
+Уже существующие дефекты, не связанные с текущими задачами:
+- на 320 в KZ любая страница имеет ширину 362 px: не переносится подвал (`.footer__nav`, `.footer__copy`);
+- на 320 карточка услуги с кнопками услугодателя имеет ширину 383 px (`.listing-contact__label{white-space:nowrap}`).
 
 ### Проверка на телефоне
 
@@ -89,11 +89,10 @@ git worktree remove --force <scratch>/main-wt
 | Модальное окно «Написать в WhatsApp» (имя, телефон, необязательное мероприятие) | `frontend/src/components/ManagerWhatsAppModal.jsx`, подключено в `frontend/src/app/layout.js` |
 | Состояние окна | `frontend/src/context/AppProviders.jsx`, `ManagerChatProvider`: `whatsAppOpen`, `openWhatsAppForm()` (заодно закрывает виджет), `closeWhatsAppForm()` |
 | Проверка полей и текст сообщения | `frontend/src/lib/managerWhatsApp.js`: `checkManagerWhatsApp`, `managerWhatsAppText`, `managerWhatsAppHref` |
-| Номер агентства — один для звонков и WhatsApp (+7 707 650 0058) | `frontend/src/lib/agencyContact.js` → `AGENCY_NUMBER_DIGITS`; производные: `AGENCY_PHONE_DISPLAY`, `AGENCY_PHONE_TEL` (блок «Контакты»), `HEADER_PHONE_*` (шапка), `MANAGER_WHATSAPP_DIGITS` (форма). Номер меняется в одном месте |
+| Номер агентства — один для звонков и WhatsApp (+7 707 650 0058) | `frontend/src/lib/agencyContact.js` → `AGENCY_NUMBER_DIGITS`; производные: `AGENCY_PHONE_DISPLAY`, `AGENCY_PHONE_TEL` (блок «Контакты»), `HEADER_PHONE_*` (шапка: от 740 px полный номер в основном ряду, уже — только иконка, номер в мобильном меню), `MANAGER_WHATSAPP_DIGITS` (форма). Номер меняется в одном месте |
 | Кнопка «Написать в WhatsApp» | `frontend/src/components/WhatsAppCtaButton.jsx` (`place` — метка для аналитики) |
 
-Где стоит кнопка:
-- шапка — `components/Header.jsx`;
+Где стоит кнопка (в шапке её нет — там телефон агентства):
 - первый экран и карточки цен главной — `components/home/Hero.jsx`, `components/home/PricingPackages.jsx`;
 - карточка услуги без цены — `components/services/ServiceDetail.jsx`;
 - посадочные страницы — `app/toi-almaty`, `app/wedding-almaty`, `app/yubiley-almaty`, `app/corporate-almaty` (`page.js`).
@@ -104,7 +103,7 @@ git worktree remove --force <scratch>/main-wt
 
 Контакты услугодателя (`components/services/ListingContactButtons.jsx`, `lib/phone.js` → `listingWhatsAppHref`) ведут только на номер этого услугодателя, никогда на номер агентства.
 
-`data-testid` для проверок: `whatsapp-cta` (с `data-place`), `manager-whatsapp-form`, `manager-whatsapp-go`, `manager-whatsapp-error`, `wa-modal-close`, `manager-whatsapp-open` (виджет), `contacts-whatsapp`, `header-phone`.
+`data-testid` для проверок: `whatsapp-cta` (с `data-place`), `manager-whatsapp-form`, `manager-whatsapp-go`, `manager-whatsapp-error`, `wa-modal-close`, `manager-whatsapp-open` (виджет), `contacts-whatsapp`, `header-phone` (телефон в ряду шапки), `nav-phone` (номер в мобильном меню). Проверка шапки — `~/mereytoi-qa-stand/pw/hdr-row.js`.
 
 ## 3. Проверки для небольших изменений интерфейса
 
